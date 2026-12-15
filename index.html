@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff8f7">
+  <meta name="description" content="Doctor Finder — Toshkentdagi shifokorlarni toping va qabulga yoziling.">
+  <link rel="icon" href="data:,">
+  <title>Doctor Finder — Sog‘lig‘ingiz uchun to‘g‘ri tanlov</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f9f8;
+      --surface: #fff;
+      --surface-2: #eef6f5;
+      --text: #173a42;
+      --muted: #71878b;
+      --line: #e2ecea;
+      --primary: #087f82;
+      --primary-dark: #06676c;
+      --mint: #28c6a5;
+      --blue: #4a9cf5;
+      --shadow: 0 16px 45px rgba(17, 74, 76, .09);
+      --radius: 22px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e1d23;
+      --surface: #162a31;
+      --surface-2: #1d353b;
+      --text: #edf8f7;
+      --muted: #a0b7b9;
+      --line: #29444a;
+      --primary: #48c8b3;
+      --primary-dark: #32ad9d;
+      --mint: #49d9b7;
+      --blue: #72b8ff;
+      --shadow: 0 16px 45px rgba(0, 0, 0, .22);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: background .25s, color .25s;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { position: sticky; z-index: 20; top: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+    .nav { min-height: 74px; display: flex; align-items: center; gap: 30px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 850; letter-spacing: -.7px; white-space: nowrap; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; color: white; font-size: 21px; background: linear-gradient(140deg, #41d5b3, #2185cc); box-shadow: 0 7px 18px #25a99c42; }
+    .brand span:last-child em { font-style: normal; color: var(--primary); }
+    .nav-links { display: flex; align-items: center; gap: 25px; margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-btn, .menu-btn { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 13px; display: grid; place-items: center; font-size: 18px; }
+    .menu-btn { display: none; }
+    .btn { border: 0; border-radius: 13px; padding: 12px 18px; font-weight: 750; color: white; background: linear-gradient(120deg, var(--primary), #25ae9b); box-shadow: 0 8px 18px #08858324; transition: transform .18s, filter .18s; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn.secondary { color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--line)); background: var(--surface); box-shadow: none; }
+    .btn.small { padding: 9px 14px; font-size: 13px; }
+    .hero { position: relative; overflow: hidden; padding: 70px 0 58px; background: linear-gradient(120deg, #eaf8f5, #eef5ff, #e8faf6, #edf5ff); background-size: 300% 300%; animation: gradient-flow 14s ease infinite; }
+    [data-theme="dark"] .hero { background: linear-gradient(120deg, #123f40, #183b52, #124447, #19374b); background-size: 300% 300%; }
+    @keyframes gradient-flow { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 45px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, transparent); border-radius: 30px; padding: 7px 12px; font-size: 12px; font-weight: 800; letter-spacing: .3px; }
+    h1 { margin: 17px 0 15px; max-width: 650px; font-size: clamp(38px, 5vw, 61px); line-height: 1.08; letter-spacing: -2.7px; }
+    .gradient-text { background: linear-gradient(100deg, #078a89, #26b99c 52%, #498ee9); color: transparent; background-clip: text; }
+    .hero-copy { max-width: 570px; color: var(--muted); font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 25px 0 30px; }
+    .trust-row { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .avatar-stack { display: flex; padding-left: 5px; }
+    .avatar-stack span { width: 29px; height: 29px; margin-left: -5px; border: 2px solid var(--bg); border-radius: 50%; display: grid; place-items: center; background: #d7f0e9; font-size: 14px; }
+    .hero-art { min-height: 360px; position: relative; display: grid; place-items: center; }
+    .hero-orb { position: absolute; width: min(340px, 80vw); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, #bdeee2, #cce4ff); opacity: .8; }
+    [data-theme="dark"] .hero-orb { background: linear-gradient(135deg, #207b70, #245d8e); opacity: .52; }
+    .doctor-illustration { z-index: 1; width: 235px; height: 280px; border-radius: 120px 120px 34px 34px; background: linear-gradient(145deg, #fff, #dceff0); position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 34px; box-shadow: 0 30px 60px #225d6240; }
+    .doctor-face { width: 115px; height: 120px; border-radius: 50% 50% 44% 44%; background: #eac3a8; position: relative; box-shadow: inset 0 12px #334d52; }
+    .doctor-face:before, .doctor-face:after { content: ""; position: absolute; top: 63px; width: 7px; height: 8px; border-radius: 50%; background: #243f43; }
+    .doctor-face:before { left: 32px; } .doctor-face:after { right: 32px; }
+    .coat { position: absolute; bottom: 0; width: 100%; height: 118px; border-radius: 50% 50% 34px 34px; background: linear-gradient(90deg, #fff 0 43%, #d2e8e7 44% 56%, #fff 57%); }
+    .coat:after { content: "+"; position: absolute; color: #22a69a; right: 48px; top: 24px; font-size: 26px; font-weight: 800; }
+    .float-card { z-index: 2; position: absolute; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 17px; padding: 12px 15px; animation: bob 4s ease-in-out infinite; }
+    .float-card.rating { top: 56px; left: 0; } .float-card.verified { right: 0; bottom: 69px; animation-delay: 1s; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .float-title { font-weight: 800; font-size: 13px; } .float-sub { color: var(--muted); font-size: 11px; }
+    .ekg { position: absolute; left: 5%; right: 5%; bottom: 25px; width: 90%; height: 52px; opacity: .68; }
+    .ekg path { fill: none; stroke: #1cb99d; stroke-width: 2.5; stroke-dasharray: 550; stroke-dashoffset: 550; animation: ekg 4s linear infinite; }
+    @keyframes ekg { to { stroke-dashoffset: 0; } }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 12px; }
+    .stat { border: 1px solid var(--line); border-radius: 17px; padding: 16px; background: var(--surface); display: flex; align-items: center; gap: 12px; }
+    .stat-icon { width: 40px; height: 40px; border-radius: 13px; background: var(--surface-2); display: grid; place-items: center; font-size: 19px; }
+    .stat strong { font-size: 21px; display: block; line-height: 1.2; } .stat small { color: var(--muted); font-size: 11px; }
+    section { padding: 72px 0; }
+    .section-head { margin: 0 auto 30px; text-align: center; max-width: 630px; }
+    .section-head h2 { font-size: clamp(28px, 3.3vw, 39px); letter-spacing: -1.3px; margin: 8px 0; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .find-section { padding-top: 44px; }
+    .search-panel { padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+    .search-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 10px; }
+    .input-wrap { min-width: 0; position: relative; }
+    .input-wrap > span { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--muted); }
+    .control { width: 100%; padding: 13px 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 12px; outline: none; }
+    .input-wrap .control { padding-left: 40px; }
+    .control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 13%, transparent); }
+    .filters-line { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 15px; }
+    .filter-label { color: var(--muted); font-size: 12px; font-weight: 700; margin-right: 3px; }
+    .chip { border: 1px solid var(--line); color: var(--muted); background: var(--surface); border-radius: 30px; padding: 8px 13px; font-size: 12px; font-weight: 700; }
+    .chip:hover, .chip.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); color: var(--primary); }
+    .results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 0 14px; }
+    .results-head h3 { margin: 0; font-size: 20px; } .results-count { color: var(--muted); font-size: 13px; }
+    .sort { max-width: 190px; padding: 9px 12px; font-size: 12px; }
+    .doctor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .doctor-card { overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); transition: transform .2s, box-shadow .2s; animation: card-in .5s both; }
+    .doctor-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    @keyframes card-in { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: none; } }
+    .card-top { padding: 17px 17px 0; display: flex; gap: 13px; align-items: flex-start; }
+    .doc-avatar { width: 63px; height: 63px; flex: 0 0 auto; border-radius: 18px; display: grid; place-items: center; font-size: 29px; background: linear-gradient(145deg, #d9f3ed, #e1edff); }
+    .doc-title { min-width: 0; flex: 1; }
+    .doc-title h3 { font-size: 16px; line-height: 1.25; margin: 3px 0 4px; }
+    .doc-title p { margin: 0; color: var(--primary); font-weight: 700; font-size: 12px; }
+    .heart { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: #a5b3b4; font-size: 19px; }
+    .heart.active { color: #ec5272; background: #fff0f3; border-color: #ffdae2; }
+    .card-meta { display: flex; gap: 12px; flex-wrap: wrap; padding: 15px 17px 0; color: var(--muted); font-size: 11px; }
+    .card-meta span { display: inline-flex; gap: 5px; align-items: center; }
+    .clinic { min-height: 43px; margin: 11px 17px 0; padding: 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 17px 16px; }
+    .price { font-weight: 850; font-size: 15px; } .price small { color: var(--muted); font-weight: 500; font-size: 10px; }
+    .rating { font-size: 12px; font-weight: 800; color: #e39b2f; }
+    .empty-state { text-align: center; padding: 40px 15px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; grid-column: 1/-1; }
+    .ai-section { background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 9%, var(--bg)), color-mix(in srgb, var(--blue) 8%, var(--bg))); }
+    .ai-box { max-width: 800px; margin: 0 auto; padding: 28px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .ai-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
+    .ai-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: white; font-size: 22px; background: linear-gradient(135deg, #4589ed, #36c7a6); }
+    .ai-heading h3 { margin: 0; } .ai-heading p { color: var(--muted); margin: 2px 0 0; font-size: 12px; }
+    .ai-input-row { display: flex; gap: 10px; }
+    .ai-result { display: none; margin-top: 15px; border-radius: 13px; padding: 13px 15px; background: var(--surface-2); font-size: 13px; }
+    .ai-result.show { display: block; animation: card-in .25s both; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step-card { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 19px; }
+    .step-number { width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center; color: var(--primary); background: var(--surface-2); font-weight: 850; }
+    .step-card h3 { margin: 16px 0 6px; font-size: 16px; } .step-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .problem-card { display: flex; align-items: flex-start; gap: 13px; padding: 19px; border-radius: 17px; background: var(--surface); border: 1px solid var(--line); }
+    .problem-card .emoji { font-size: 22px; } .problem-card h3 { margin: 0 0 4px; font-size: 14px; } .problem-card p { margin: 0; color: var(--muted); font-size: 12px; }
+    .footer { padding: 32px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; padding: 20px; align-items: center; justify-content: center; background: #0a242bb3; backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { position: relative; width: min(520px, 100%); max-height: min(90vh, 850px); overflow: auto; border-radius: 22px; padding: 25px; background: var(--surface); color: var(--text); box-shadow: 0 25px 80px #001c2740; animation: modal-in .2s ease-out; }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+    .modal h2 { margin: 0 40px 5px 0; font-size: 23px; letter-spacing: -.5px; }
+    .modal-sub { color: var(--muted); font-size: 13px; margin: 0 0 19px; }
+    .close-modal { position: absolute; top: 17px; right: 17px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 11px; width: 35px; height: 35px; font-size: 20px; }
+    .form-field { margin: 13px 0; } .form-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 750; }
+    .form-field .control { background: var(--bg); }
+    .form-error { display: none; color: #da4d61; font-size: 12px; margin: 9px 0; } .form-error.show { display: block; }
+    .form-note { color: var(--muted); font-size: 11px; margin-top: 12px; }
+    .toggle-auth { margin-top: 14px; width: 100%; border: 0; color: var(--primary); background: transparent; font-weight: 700; font-size: 13px; }
+    .doctor-summary { display: flex; gap: 12px; align-items: center; padding: 13px; border-radius: 15px; background: var(--surface-2); margin: 15px 0; }
+    .date-list, .time-list { display: flex; gap: 8px; overflow-x: auto; padding: 3px 1px 9px; }
+    .date-option, .time-option { flex: 0 0 auto; border: 1px solid var(--line); color: var(--text); background: var(--surface); border-radius: 13px; padding: 9px 11px; text-align: center; font-size: 11px; }
+    .date-option strong { display: block; font-size: 15px; }
+    .date-option.active, .time-option.active { color: var(--primary); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+    .sub-label { margin: 14px 0 7px; font-size: 12px; font-weight: 800; }
+    .id-card { padding: 19px; border-radius: 18px; color: white; background: linear-gradient(130deg, #087f82, #29b89d 55%, #4996e7); }
+    .id-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: .9; }
+    .id-card h3 { margin: 18px 0 2px; font-size: 20px; } .id-card p { margin: 0; opacity: .85; font-size: 12px; }
+    .id-number { margin-top: 15px; padding-top: 12px; border-top: 1px solid #ffffff50; font-size: 12px; letter-spacing: 1px; }
+    .appointment-list { margin-top: 19px; } .appointment-item { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .appointment-item h4 { margin: 0; font-size: 13px; } .appointment-item p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .cancel-btn { border: 1px solid #f4cbd0; background: transparent; color: #d55361; border-radius: 9px; padding: 7px 9px; font-size: 11px; font-weight: 700; }
+    .status { display: inline-block; color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); padding: 3px 7px; border-radius: 20px; font-size: 10px; margin-top: 5px; }
+    .toast { position: fixed; z-index: 80; left: 50%; bottom: 24px; opacity: 0; transform: translate(-50%, 20px); pointer-events: none; color: #fff; background: #183b42; padding: 12px 17px; border-radius: 13px; box-shadow: var(--shadow); font-size: 13px; transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .confetti { position: fixed; z-index: 100; top: -15px; width: 9px; height: 13px; animation: confetti-fall 2.6s linear forwards; pointer-events: none; }
+    @keyframes confetti-fall { to { transform: translateY(105vh) rotate(740deg); opacity: .2; } }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .65s, transform .65s; } .reveal.visible { opacity: 1; transform: none; }
+    @media (max-width: 900px) {
+      .nav-links { gap: 14px; } .nav-links a:nth-child(3) { display: none; }
+      .hero-grid { gap: 20px; } .doctor-grid { grid-template-columns: repeat(2, 1fr); }
+      .search-row { grid-template-columns: 1.2fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 28px, 520px); }
+      .nav { min-height: 66px; gap: 8px; } .nav-links { display: none; position: absolute; top: 65px; left: 0; right: 0; padding: 16px 20px 20px; flex-direction: column; align-items: stretch; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+      .nav-links.open { display: flex; } .nav-links a:nth-child(3) { display: block; }
+      .nav-actions { margin-left: auto; } .nav-actions .btn { padding: 9px 12px; font-size: 12px; } .menu-btn { display: grid; }
+      .hero { padding: 48px 0 35px; } .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero-copy { margin-left: auto; margin-right: auto; font-size: 15px; } .hero-actions, .trust-row { justify-content: center; }
+      .hero-art { min-height: 280px; margin-top: -6px; } .doctor-illustration { transform: scale(.85); }
+      .float-card.rating { left: 1%; top: 30px; } .float-card.verified { right: 0; bottom: 41px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; } .stat { padding: 11px; gap: 8px; } .stat-icon { width: 34px; height: 34px; }
+      .stat strong { font-size: 18px; } section { padding: 55px 0; }
+      .search-row { grid-template-columns: 1fr; } .search-panel { padding: 15px; }
+      .doctor-grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; }
+      .problem-grid { grid-template-columns: 1fr; } .results-head { align-items: flex-start; flex-wrap: wrap; }
+      .results-head .sort { margin-left: auto; } .ai-box { padding: 20px 15px; } .ai-input-row { flex-direction: column; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="Doctor Finder bosh sahifa"><span class="brand-mark">✚</span><span>Doctor <em>Finder</em></span></a>
+      <nav class="nav-links" id="navLinks" aria-label="Asosiy menyu">
+        <a href="#doctors">Shifokorlar</a><a href="#how">Qanday ishlaydi</a><a href="#solutions">Muammo va yechim</a><a href="#ai">AI maslahatchi</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Rang rejimini almashtirish" title="Rang rejimi">☾</button>
+        <button class="btn small" id="accountButton">Kirish</button>
+        <button class="menu-btn" id="menuToggle" aria-label="Menyuni ochish">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">✦ ISHONCHLI TIBBIY YORDAM</span>
+          <h1>Sog‘lig‘ingiz uchun <span class="gradient-text">to‘g‘ri shifokor</span></h1>
+          <p class="hero-copy">Sizga mos mutaxassisni toping, bemorlar bahosini ko‘ring va qabulga bir necha daqiqada yoziling.</p>
+          <div class="hero-actions"><a class="btn" href="#doctors">Shifokor topish <span aria-hidden="true">→</span></a><a class="btn secondary" href="#ai">AI maslahatchidan so‘rang</a></div>
+          <div class="trust-row"><div class="avatar-stack"><span>👩🏻‍⚕️</span><span>👨🏽‍⚕️</span><span>👩🏾‍⚕️</span><span>👨🏻‍⚕️</span></div><span><strong>10 000+</strong> bemor ishonchi bilan</span><span aria-label="5 yulduz">⭐ 4.9</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orb"></div>
+          <div class="float-card rating"><div class="float-title">⭐ 4.9 / 5.0</div><div class="float-sub">Bemorlar bahosi</div></div>
+          <div class="doctor-illustration"><div class="doctor-face"></div><div class="coat"></div></div>
+          <div class="float-card verified"><div class="float-title">✓ Tekshirilgan shifokor</div><div class="float-sub">Ishonchli mutaxassislar</div></div>
+          <svg class="ekg" viewBox="0 0 550 52" preserveAspectRatio="none"><path d="M0 27 H130 L146 26 L156 18 L167 38 L181 4 L195 47 L208 25 H266 L280 26 L291 18 L302 37 L316 5 L330 47 L343 26 H408 L422 26 L435 18 L447 39 L460 6 L475 47 L490 26 H550"/></svg>
+        </div>
+      </div>
+      <div class="wrap stats" aria-label="Xizmat statistikasi">
+        <div class="stat"><span class="stat-icon">🩺</span><div><strong data-count="120" data-suffix="+">0</strong><small>Malakali shifokor</small></div></div>
+        <div class="stat"><span class="stat-icon">🏥</span><div><strong data-count="35" data-suffix="+">0</strong><small>Ishonchli klinika</small></div></div>
+        <div class="stat"><span class="stat-icon">😊</span><div><strong data-count="10" data-suffix="k+">0</strong><small>Mamnun bemor</small></div></div>
+        <div class="stat"><span class="stat-icon">⚡</span><div><strong data-count="5" data-suffix=" daq">0</strong><small>Tez bronlash</small></div></div>
+      </div>
+    </section>
+
+    <section class="find-section" id="doctors">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">MUTAXASSIS TANLANG</span><h2>Sizga kerakli shifokor</h2><p>Mutaxassislik, tuman yoki ism bo‘yicha qidiring</p></div>
+        <div class="search-panel">
+          <div class="search-row">
+            <label class="input-wrap"><span>⌕</span><input id="searchInput" class="control" type="search" placeholder="Shifokor yoki klinika nomi..." aria-label="Shifokor yoki klinika nomi"></label>
+            <select id="districtFilter" class="control" aria-label="Tuman tanlang"><option value="">Barcha tumanlar</option></select>
+            <select id="sortFilter" class="control" aria-label="Saralash"><option value="rating">Reyting bo‘yicha</option><option value="experience">Tajriba bo‘yicha</option><option value="price">Narx: arzondan</option></select>
+            <button id="favoritesOnly" class="btn secondary small" aria-pressed="false">♥ Sevimlilar</button>
+          </div>
+          <div class="filters-line" id="specialtyChips"><span class="filter-label">Mutaxassislik:</span></div>
+        </div>
+        <div class="results-head"><div><h3>Shifokorlar katalogi</h3><span class="results-count" id="resultsCount"></span></div></div>
+        <div class="doctor-grid" id="doctorGrid"></div>
+      </div>
+    </section>
+
+    <section class="ai-section" id="ai">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">SUN’IY INTELLEKT YORDAMIDA</span><h2>AI maslahatchi</h2><p>Alomatlaringizni yozing — mos mutaxassisni topishga yordam beramiz.</p></div>
+        <div class="ai-box">
+          <div class="ai-heading"><div class="ai-icon">✦</div><div><h3>Qanday yordam kerak?</h3><p>Alomatni yozing, tavsiya darhol katalogda ko‘rinadi.</p></div></div>
+          <div class="ai-input-row"><input id="symptomInput" class="control" type="text" placeholder="Masalan: boshim tez-tez og‘riydi..." aria-label="Alomatlaringiz"><button id="askAi" class="btn">Mutaxassis topish ✦</button><button id="clearAi" class="btn secondary">Tozalash</button></div>
+          <div class="ai-result" id="aiResult" role="status"></div>
+          <p class="form-note">AI tavsiyasi ma’lumot berish uchun mo‘ljallangan va shifokor ko‘rigini almashtirmaydi. Shoshilinch holatda tez yordamga murojaat qiling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">OSON VA QULAY</span><h2>Qanday ishlaydi?</h2><p>Kerakli yordamga uch oddiy qadamda ega bo‘ling.</p></div>
+        <div class="steps">
+          <article class="step-card reveal"><div class="step-number">01</div><h3>Shifokorni tanlang</h3><p>Mutaxassislik, tuman, reyting va narx bo‘yicha o‘zingizga mos shifokorni toping.</p></article>
+          <article class="step-card reveal"><div class="step-number">02</div><h3>Vaqtni belgilang</h3><p>Qulay sana va bo‘sh vaqtni tanlab, ism hamda telefon raqamingizni kiriting.</p></article>
+          <article class="step-card reveal"><div class="step-number">03</div><h3>Qabulga boring</h3><p>Shaxsiy kabinetingizda qabul tafsilotlarini ko‘ring va sog‘lig‘ingizga g‘amxo‘rlik qiling.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="solutions" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">SIZ UCHUN QULAYLIK</span><h2>Muammo va yechim</h2><p>Tibbiy xizmat topishdagi murakkabliklarni soddalashtiramiz.</p></div>
+        <div class="problem-grid">
+          <article class="problem-card reveal"><span class="emoji">🔎</span><div><h3>Muammo: qayerga murojaat qilishni bilmaysiz</h3><p>Yechim: alomatlaringizni AI maslahatchiga yozing va mos mutaxassisni toping.</p></div></article>
+          <article class="problem-card reveal"><span class="emoji">⏳</span><div><h3>Muammo: navbat va vaqt noqulay</h3><p>Yechim: shifokorning bo‘sh vaqtlaridan o‘zingizga qulayini onlayn tanlang.</p></div></article>
+          <article class="problem-card reveal"><span class="emoji">⭐</span><div><h3>Muammo: shifokor tanlash qiyin</h3><p>Yechim: bemorlar reytingi, tajriba va klinika ma’lumotlarini solishtiring.</p></div></article>
+          <article class="problem-card reveal"><span class="emoji">📋</span><div><h3>Muammo: qabullarni eslab qolish</h3><p>Yechim: barcha bronlaringiz shaxsiy kabinetingizda tartibli saqlanadi.</p></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="#"><span class="brand-mark">✚</span><span>Doctor <em style="font-style:normal;color:var(--primary)">Finder</em></span></a><span>© 2025 Doctor Finder. Sog‘lig‘ingiz — bizning e’tiborimizda.</span><span>Ushbu sayt demo loyiha hisoblanadi.</span></div></footer>
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal">
+    <button class="close-modal" data-close aria-label="Yopish">×</button><h2 id="authTitle">Xush kelibsiz!</h2><p class="modal-sub" id="authSubtitle">Hisobingizga kiring</p>
+    <form id="authForm" novalidate><div class="form-field"><label for="authPhone">Telefon raqam</label><input id="authPhone" class="control" type="tel" inputmode="tel" placeholder="90 123 45 67" autocomplete="tel" required></div>
+      <div class="form-field"><label for="authPassword">Parol</label><input id="authPassword" class="control" type="password" placeholder="Kamida 6 ta belgi" autocomplete="current-password" required></div>
+      <div class="form-field" id="authNameField" hidden><label for="authName">Ism va familiya</label><input id="authName" class="control" type="text" placeholder="Masalan: Madina Karimova" autocomplete="name"></div>
+      <div class="form-error" id="authError"></div><button class="btn" style="width:100%" type="submit" id="authSubmit">Kirish</button>
+    </form>
+    <button class="toggle-auth" id="authToggle">Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting</button><p class="form-note">Demo: <strong>901234567</strong> / <strong>demo1234</strong></p>
+  </div></div>
+
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle"><div class="modal">
+    <button class="close-modal" data-close aria-label="Yopish">×</button><h2 id="bookingTitle">Qabulga yozilish</h2><p class="modal-sub">Qulay sana va vaqtni tanlang</p><div id="bookingDoctor" class="doctor-summary"></div>
+    <div class="sub-label">Sana</div><div class="date-list" id="dateOptions"></div><div class="sub-label">Bo‘sh vaqtlar</div><div class="time-list" id="timeOptions"></div>
+    <form id="bookingForm" novalidate><div class="form-field"><label for="patientName">Ism va familiya</label><input id="patientName" class="control" type="text" placeholder="Ism Familiya" autocomplete="name" required></div>
+      <div class="form-field"><label for="patientPhone">Telefon raqam</label><input id="patientPhone" class="control" type="tel" inputmode="tel" placeholder="90 123 45 67" autocomplete="tel" required></div>
+      <div class="form-error" id="bookingError"></div><button class="btn" style="width:100%" type="submit">Qabulni tasdiqlash →</button>
+    </form>
+  </div></div>
+
+  <div class="modal-backdrop" id="cabinetModal" role="dialog" aria-modal="true" aria-labelledby="cabinetTitle"><div class="modal">
+    <button class="close-modal" data-close aria-label="Yopish">×</button><h2 id="cabinetTitle">Shaxsiy kabinet</h2><p class="modal-sub">Bemor kartangiz va qabullaringiz</p>
+    <div id="patientCard"></div><div class="appointment-list"><h3 style="font-size:15px;margin-bottom:4px">Qabullarim</h3><div id="appointmentList"></div></div>
+    <button class="toggle-auth" id="logoutButton">Hisobdan chiqish</button>
+  </div></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    "use strict";
+    const STORAGE = { users: "doctorFinder.users", current: "doctorFinder.currentUser", favorites: "doctorFinder.favorites", appointments: "doctorFinder.appointments", theme: "doctorFinder.theme" };
+    const demoUser = { phone: "901234567", password: "demo1234", name: "Demo Bemor", id: "DF-100001" };
+    const doctors = [
+      { id: 1, name: "Dilnoza Rahimova", specialty: "Kardiolog", district: "Yunusobod", clinic: "Medion Family Hospital", address: "Shahriston ko‘chasi, 12", experience: 14, rating: 4.9, price: 180000, emoji: "👩🏻‍⚕️" },
+      { id: 2, name: "Azizbek Karimov", specialty: "Nevrolog", district: "Mirzo Ulug‘bek", clinic: "AKFA Medline", address: "Katta Darxon ko‘chasi, 5", experience: 11, rating: 4.8, price: 160000, emoji: "👨🏻‍⚕️" },
+      { id: 3, name: "Malika Tursunova", specialty: "Pediatr", district: "Chilonzor", clinic: "Darmon klinikasi", address: "Muqimiy ko‘chasi, 44", experience: 9, rating: 4.9, price: 140000, emoji: "👩🏽‍⚕️" },
+      { id: 4, name: "Javohir Ismoilov", specialty: "Stomatolog", district: "Yakkasaroy", clinic: "Smile Design", address: "Shota Rustaveli ko‘chasi, 18", experience: 12, rating: 4.7, price: 120000, emoji: "👨🏽‍⚕️" },
+      { id: 5, name: "Shahnoza Qodirova", specialty: "Dermatolog", district: "Yunusobod", clinic: "Derma Clinic", address: "Amir Temur shoh ko‘chasi, 107", experience: 8, rating: 4.8, price: 150000, emoji: "👩🏻‍⚕️" },
+      { id: 6, name: "Sardor Mamatqulov", specialty: "Ortoped", district: "Shayxontohur", clinic: "Sog‘lom Hayot", address: "Navoiy ko‘chasi, 21", experience: 16, rating: 4.9, price: 190000, emoji: "👨🏽‍⚕️" },
+      { id: 7, name: "Nargiza Abdullayeva", specialty: "Ginekolog", district: "Yakkasaroy", clinic: "Euromed", address: "Bobur ko‘chasi, 32", experience: 13, rating: 5.0, price: 200000, emoji: "👩🏾‍⚕️" },
+      { id: 8, name: "Bekzod Yo‘ldoshev", specialty: "Oftalmolog", district: "Mirzo Ulug‘bek", clinic: "Ko‘z Nuri markazi", address: "Buyuk Ipak Yo‘li, 77", experience: 10, rating: 4.7, price: 130000, emoji: "👨🏻‍⚕️" },
+      { id: 9, name: "Madina Ergasheva", specialty: "Endokrinolog", district: "Chilonzor", clinic: "Medion Family Hospital", address: "Bunyodkor shoh ko‘chasi, 15", experience: 15, rating: 4.9, price: 170000, emoji: "👩🏽‍⚕️" },
+      { id: 10, name: "Otabek Xolmatov", specialty: "Urolog", district: "Olmazor", clinic: "Shifo Nur", address: "Beruniy ko‘chasi, 9", experience: 17, rating: 4.8, price: 175000, emoji: "👨🏽‍⚕️" },
+      { id: 11, name: "Zarina Norboyeva", specialty: "LOR", district: "Yunusobod", clinic: "Grand Med", address: "Amir Temur ko‘chasi, 45", experience: 7, rating: 4.6, price: 110000, emoji: "👩🏻‍⚕️" },
+      { id: 12, name: "Farrux Soliyev", specialty: "Gastroenterolog", district: "Shayxontohur", clinic: "Gastro Med", address: "Furqat ko‘chasi, 20", experience: 12, rating: 4.8, price: 165000, emoji: "👨🏻‍⚕️" },
+      { id: 13, name: "Umida Rasulova", specialty: "Kardiolog", district: "Mirzo Ulug‘bek", clinic: "Heart Care", address: "Osiyo ko‘chasi, 6", experience: 18, rating: 5.0, price: 220000, emoji: "👩🏾‍⚕️" },
+      { id: 14, name: "Sherzod Aliyev", specialty: "Pediatr", district: "Yashnobod", clinic: "Bolajon Med", address: "Maxtumquli ko‘chasi, 31", experience: 6, rating: 4.7, price: 100000, emoji: "👨🏽‍⚕️" },
+      { id: 15, name: "Gulbahor Sattorova", specialty: "Nevrolog", district: "Yakkasaroy", clinic: "Medion Family Hospital", address: "Shota Rustaveli ko‘chasi, 68", experience: 20, rating: 4.9, price: 210000, emoji: "👩🏻‍⚕️" },
+      { id: 16, name: "Kamoliddin To‘rayev", specialty: "UZI mutaxassisi", district: "Chilonzor", clinic: "Diagnostika Plus", address: "Lutfi ko‘chasi, 14", experience: 9, rating: 4.8, price: 90000, emoji: "👨🏻‍⚕️" }
+    ];
+    const specialties = ["Barchasi", ...new Set(doctors.map(doctor => doctor.specialty))];
+    let activeSpecialty = "Barchasi";
+    let favoritesOnly = false;
+    let activeDate = "";
+    let activeTime = "";
+    let bookingDoctor = null;
+    let registerMode = false;
+    let toastTimer;
+
+    function readStorage(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : JSON.parse(value);
+      } catch (error) {
+        console.error("Mahalliy ma’lumotni o‘qib bo‘lmadi:", error);
+        return fallback;
+      }
+    }
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.error("Mahalliy ma’lumotni saqlab bo‘lmadi:", error);
+        showToast("Ma’lumotni saqlab bo‘lmadi. Brauzer xotirasini tekshiring.");
+        return false;
+      }
+    }
+    function currentUser() { return readStorage(STORAGE.current, null); }
+    function getFavorites() { const value = readStorage(STORAGE.favorites, []); return Array.isArray(value) ? value : []; }
+    function getAppointments() { const value = readStorage(STORAGE.appointments, []); return Array.isArray(value) ? value : []; }
+    function escapeHTML(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
+    function normalizePhone(value) { return value.replace(/\D/g, "").replace(/^998/, "").replace(/^(\d{9})$/, "$1"); }
+    function validPhone(value) { return /^\d{9}$/.test(normalizePhone(value)); }
+    function money(value) { return new Intl.NumberFormat("uz-UZ").format(value) + " so‘m"; }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); document.body.style.overflow = "hidden"; }
+    function closeModal(modal) {
+      modal.classList.remove("open");
+      if (!document.querySelector(".modal-backdrop.open")) document.body.style.overflow = "";
+    }
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => closeModal(button.closest(".modal-backdrop"))));
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModal(backdrop); }));
+    document.addEventListener("keydown", event => { if (event.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(closeModal); });
+
+    function renderSpecialties() {
+      const container = document.getElementById("specialtyChips");
+      container.innerHTML = '<span class="filter-label">Mutaxassislik:</span>' + specialties.map(specialty =>
+        `<button class="chip ${activeSpecialty === specialty ? "active" : ""}" data-specialty="${escapeHTML(specialty)}">${escapeHTML(specialty)}</button>`
+      ).join("");
+      container.querySelectorAll("[data-specialty]").forEach(button => button.addEventListener("click", () => {
+        activeSpecialty = button.dataset.specialty;
+        renderSpecialties();
+        renderDoctors();
+      }));
+    }
+    function renderDistricts() {
+      const select = document.getElementById("districtFilter");
+      [...new Set(doctors.map(doctor => doctor.district))].sort().forEach(district => {
+        const option = document.createElement("option");
+        option.value = district; option.textContent = district;
+        select.append(option);
+      });
+    }
+    function visibleDoctors() {
+      const search = document.getElementById("searchInput").value.trim().toLocaleLowerCase("uz");
+      const district = document.getElementById("districtFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+      const favoriteIds = getFavorites();
+      const filtered = doctors.filter(doctor => {
+        const haystack = `${doctor.name} ${doctor.specialty} ${doctor.clinic} ${doctor.district} ${doctor.address}`.toLocaleLowerCase("uz");
+        return (!search || haystack.includes(search)) &&
+          (activeSpecialty === "Barchasi" || doctor.specialty === activeSpecialty) &&
+          (!district || doctor.district === district) &&
+          (!favoritesOnly || favoriteIds.includes(doctor.id));
+      });
+      filtered.sort((a, b) => sort === "experience" ? b.experience - a.experience : sort === "price" ? a.price - b.price : b.rating - a.rating);
+      return filtered;
+    }
+    function renderDoctors() {
+      const grid = document.getElementById("doctorGrid");
+      const filtered = visibleDoctors();
+      document.getElementById("resultsCount").textContent = `${filtered.length} ta shifokor topildi`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state"><div style="font-size:34px">🩺</div><strong>Shifokor topilmadi</strong><br><span>Qidiruv yoki filtrlarni o‘zgartirib ko‘ring.</span></div>`;
+        return;
+      }
+      const favorites = getFavorites();
+      grid.innerHTML = filtered.map((doctor, index) => `
+        <article class="doctor-card" style="animation-delay:${Math.min(index, 8) * 55}ms">
+          <div class="card-top"><div class="doc-avatar">${doctor.emoji}</div><div class="doc-title"><h3>${escapeHTML(doctor.name)}</h3><p>${escapeHTML(doctor.specialty)}</p></div>
+          <button class="heart ${favorites.includes(doctor.id) ? "active" : ""}" data-favorite="${doctor.id}" aria-label="Sevimlilarga qo‘shish" aria-pressed="${favorites.includes(doctor.id)}">♥</button></div>
+          <div class="card-meta"><span>📍 ${escapeHTML(doctor.district)}</span><span>💼 ${doctor.experience} yil tajriba</span><span class="rating">★ ${doctor.rating.toFixed(1)}</span></div>
+          <div class="clinic"><strong>${escapeHTML(doctor.clinic)}</strong><br>📌 ${escapeHTML(doctor.address)}</div>
+          <div class="card-bottom"><div><div class="price">${money(doctor.price)}</div><small style="color:var(--muted)">birlamchi qabul</small></div><button class="btn small" data-book="${doctor.id}">Qabulga yozilish</button></div>
+        </article>`).join("");
+      grid.querySelectorAll("[data-favorite]").forEach(button => button.addEventListener("click", () => toggleFavorite(Number(button.dataset.favorite))));
+      grid.querySelectorAll("[data-book]").forEach(button => button.addEventListener("click", () => startBooking(Number(button.dataset.book))));
+    }
+    function toggleFavorite(id) {
+      const favorites = getFavorites();
+      const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+      if (writeStorage(STORAGE.favorites, next)) renderDoctors();
+    }
+    document.getElementById("searchInput").addEventListener("input", renderDoctors);
+    document.getElementById("districtFilter").addEventListener("change", renderDoctors);
+    document.getElementById("sortFilter").addEventListener("change", renderDoctors);
+    document.getElementById("favoritesOnly").addEventListener("click", event => {
+      favoritesOnly = !favoritesOnly;
+      event.currentTarget.classList.toggle("active", favoritesOnly);
+      event.currentTarget.setAttribute("aria-pressed", String(favoritesOnly));
+      renderDoctors();
+    });
+
+    function setSpecialty(specialty, message) {
+      activeSpecialty = specialty;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("districtFilter").value = "";
+      favoritesOnly = false;
+      document.getElementById("favoritesOnly").classList.remove("active");
+      renderSpecialties();
+      renderDoctors();
+      document.getElementById("doctors").scrollIntoView({ behavior: "smooth" });
+      if (message) showToast(message);
+    }
+    const symptomMap = [
+      { words: ["yurak", "ko‘krak", "ko'krak", "yuragim", "bosim", "qon bosim"], specialty: "Kardiolog", label: "yurak-qon tomir tizimi" },
+      { words: ["bosh", "migren", "asab", "uyqu", "boshim"], specialty: "Nevrolog", label: "asab tizimi va bosh og‘rig‘i" },
+      { words: ["bola", "farzand", "chaqaloq", "bolam"], specialty: "Pediatr", label: "bolalar salomatligi" },
+      { words: ["tish", "milk", "jag‘", "jag'"], specialty: "Stomatolog", label: "tish va og‘iz bo‘shlig‘i" },
+      { words: ["teri", "toshma", "husnbuzar", "qichish"], specialty: "Dermatolog", label: "teri salomatligi" },
+      { words: ["suyak", "bo‘g‘im", "bo'g'im", "bel", "tizza", "oyoq"], specialty: "Ortoped", label: "suyak va bo‘g‘imlar" },
+      { words: ["ayol", "homilador", "hayz", "ginekolog"], specialty: "Ginekolog", label: "ayollar salomatligi" },
+      { words: ["ko‘z", "ko'z", "ko‘rish", "ko'rish", "ko‘zoynak"], specialty: "Oftalmolog", label: "ko‘z salomatligi" },
+      { words: ["qand", "qalqonsimon", "endokrin", "diabet"], specialty: "Endokrinolog", label: "gormonlar va moddalar almashinuvi" },
+      { words: ["siydik", "buyrak", "urolog"], specialty: "Urolog", label: "siydik yo‘llari salomatligi" },
+      { words: ["quloq", "burun", "tomoq", "lor"], specialty: "LOR", label: "quloq, burun va tomoq" },
+      { words: ["oshqozon", "qorin", "ichak", "hazm", "ko‘ngil ayn"], specialty: "Gastroenterolog", label: "hazm tizimi" },
+      { words: ["uzi", "ultratovush", "tekshiruv"], specialty: "UZI mutaxassisi", label: "ultratovush tekshiruvi" }
+    ];
+    function askAI() {
+      const input = document.getElementById("symptomInput");
+      const result = document.getElementById("aiResult");
+      const symptom = input.value.trim().toLocaleLowerCase("uz");
+      if (symptom.length < 3) { result.textContent = "Iltimos, alomatingizni batafsilroq yozing."; result.classList.add("show"); return; }
+      const match = symptomMap.find(item => item.words.some(word => symptom.includes(word)));
+      if (!match) {
+        result.innerHTML = "Bu alomat uchun aniq mutaxassis topilmadi. Umumiy amaliyot shifokoriga murojaat qiling yoki boshqa so‘zlar bilan yozib ko‘ring.";
+        result.classList.add("show");
+        return;
+      }
+      result.innerHTML = `Tavsiyamiz: <strong>${escapeHTML(match.specialty)}</strong> mutaxassisi (${escapeHTML(match.label)}). Bu tibbiy tashxis emas.`;
+      result.classList.add("show");
+      setSpecialty(match.specialty, `${match.specialty} mutaxassislari ko‘rsatildi`);
+    }
+    document.getElementById("askAi").addEventListener("click", askAI);
+    document.getElementById("symptomInput").addEventListener("keydown", event => { if (event.key === "Enter") askAI(); });
+    document.getElementById("clearAi").addEventListener("click", () => {
+      document.getElementById("symptomInput").value = "";
+      document.getElementById("aiResult").classList.remove("show");
+      setSpecialty("Barchasi");
+    });
+
+    function setAuthMode(register) {
+      registerMode = register;
+      document.getElementById("authTitle").textContent = register ? "Hisob yarating" : "Xush kelibsiz!";
+      document.getElementById("authSubtitle").textContent = register ? "Ma’lumotlaringizni kiriting" : "Hisobingizga kiring";
+      document.getElementById("authSubmit").textContent = register ? "Ro‘yxatdan o‘tish" : "Kirish";
+      document.getElementById("authNameField").hidden = !register;
+      document.getElementById("authName").required = register;
+      document.getElementById("authToggle").textContent = register ? "Hisobingiz bormi? Kirish" : "Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting";
+      document.getElementById("authError").classList.remove("show");
+    }
+    function openAuth() {
+      setAuthMode(false);
+      document.getElementById("authForm").reset();
+      openModal("authModal");
+    }
+    function refreshAccountButton() {
+      const user = currentUser();
+      const button = document.getElementById("accountButton");
+      button.textContent = user ? "Kabinet" : "Kirish";
+      button.onclick = () => user ? openCabinet() : openAuth();
+    }
+    document.getElementById("authToggle").addEventListener("click", () => setAuthMode(!registerMode));
+    document.getElementById("authForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const phone = normalizePhone(document.getElementById("authPhone").value);
+      const password = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+      const error = document.getElementById("authError");
+      let users = readStorage(STORAGE.users, []);
+      if (!Array.isArray(users)) users = [];
+      let user;
+      if (!validPhone(phone) || password.length < 6) {
+        error.textContent = "Telefon raqam yoki parol noto‘g‘ri kiritildi.";
+        error.classList.add("show");
+        return;
+      }
+      if (registerMode) {
+        if (name.length < 3) { error.textContent = "Ism va familiyangizni kiriting."; error.classList.add("show"); return; }
+        if (phone === demoUser.phone || users.some(item => item.phone === phone)) { error.textContent = "Bu raqam bilan hisob mavjud. Kirib ko‘ring."; error.classList.add("show"); return; }
+        user = { phone, password, name, id: "DF-" + String(Date.now()).slice(-6) };
+        if (!writeStorage(STORAGE.users, [...users, user])) return;
+      } else {
+        user = phone === demoUser.phone && password === demoUser.password ? demoUser : users.find(item => item.phone === phone && item.password === password);
+        if (!user) { error.textContent = "Telefon raqam yoki parol mos kelmadi."; error.classList.add("show"); return; }
+      }
+      if (!writeStorage(STORAGE.current, { phone: user.phone, name: user.name, id: user.id })) return;
+      closeModal(document.getElementById("authModal"));
+      refreshAccountButton();
+      showToast(registerMode ? "Hisobingiz yaratildi!" : "Xush kelibsiz, " + user.name + "!");
+    });
+
+    function startBooking(id) {
+      bookingDoctor = doctors.find(doctor => doctor.id === id);
+      if (!bookingDoctor) return;
+      const user = currentUser();
+      if (!user) {
+        openAuth();
+        showToast("Qabulga yozilish uchun avval tizimga kiring");
+        return;
+      }
+      document.getElementById("bookingDoctor").innerHTML = `<div class="doc-avatar">${bookingDoctor.emoji}</div><div><strong>${escapeHTML(bookingDoctor.name)}</strong><br><span style="color:var(--muted);font-size:12px">${escapeHTML(bookingDoctor.specialty)} · ${money(bookingDoctor.price)}</span></div>`;
+      document.getElementById("patientName").value = user.name === "Demo Bemor" ? "" : user.name;
+      document.getElementById("patientPhone").value = user.phone;
+      document.getElementById("bookingError").classList.remove("show");
+      activeDate = "";
+      activeTime = "";
+      renderBookingDates();
+      renderBookingTimes();
+      openModal("bookingModal");
+    }
+    function renderBookingDates() {
+      const container = document.getElementById("dateOptions");
+      const formatter = new Intl.DateTimeFormat("uz-UZ", { weekday: "short", day: "numeric", month: "short" });
+      const dates = Array.from({ length: 5 }, (_, index) => { const date = new Date(); date.setDate(date.getDate() + index); return date; });
+      container.innerHTML = dates.map((date, index) => {
+        const value = date.toISOString().slice(0, 10);
+        return `<button type="button" class="date-option ${activeDate === value ? "active" : ""}" data-date="${value}"><strong>${index === 0 ? "Bugun" : index === 1 ? "Ertaga" : date.getDate()}</strong>${index > 1 ? formatter.format(date).split(" ")[0] + " " + formatter.format(date).split(" ").slice(1).join(" ") : formatter.format(date).split(" ").slice(1).join(" ")}</button>`;
+      }).join("");
+      if (!activeDate) activeDate = dates[0].toISOString().slice(0, 10);
+      container.querySelectorAll("[data-date]").forEach(button => button.addEventListener("click", () => {
+        activeDate = button.dataset.date; renderBookingDates(); renderBookingTimes();
+      }));
+      container.querySelector(`[data-date="${activeDate}"]`)?.classList.add("active");
+    }
+    function renderBookingTimes() {
+      const slots = ["09:00", "09:30", "10:30", "11:00", "13:30", "14:00", "15:30", "16:00"];
+      const appointments = getAppointments();
+      const daySlots = slots.filter(time => !appointments.some(item => item.doctorId === bookingDoctor?.id && item.date === activeDate && item.time === time && item.status !== "cancelled"));
+      const container = document.getElementById("timeOptions");
+      container.innerHTML = daySlots.length ? daySlots.map(time => `<button type="button" class="time-option ${activeTime === time ? "active" : ""}" data-time="${time}">${time}</button>`).join("") : '<span style="color:var(--muted);font-size:12px">Bu sana uchun bo‘sh vaqt qolmadi.</span>';
+      if (!daySlots.includes(activeTime)) activeTime = "";
+      container.querySelectorAll("[data-time]").forEach(button => button.addEventListener("click", () => {
+        activeTime = button.dataset.time; renderBookingTimes();
+      }));
+    }
+    document.getElementById("bookingForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("patientName").value.trim();
+      const phone = normalizePhone(document.getElementById("patientPhone").value);
+      const error = document.getElementById("bookingError");
+      if (name.length < 3 || !validPhone(phone) || !activeDate || !activeTime) {
+        error.textContent = !activeDate || !activeTime ? "Iltimos, sana va bo‘sh vaqtni tanlang." : "Ism yoki telefon raqami noto‘g‘ri kiritildi.";
+        error.classList.add("show");
+        return;
+      }
+      const user = currentUser();
+      const appointment = { id: "APT-" + Date.now(), userPhone: user.phone, doctorId: bookingDoctor.id, doctorName: bookingDoctor.name, specialty: bookingDoctor.specialty, clinic: bookingDoctor.clinic, district: bookingDoctor.district, patientName: name, patientPhone: phone, date: activeDate, time: activeTime, price: bookingDoctor.price, status: "confirmed" };
+      if (!writeStorage(STORAGE.appointments, [...getAppointments(), appointment])) return;
+      if (name !== user.name) writeStorage(STORAGE.current, { ...user, name });
+      closeModal(document.getElementById("bookingModal"));
+      renderBookingTimes();
+      showToast("Qabul muvaffaqiyatli band qilindi! 🎉");
+      launchConfetti();
+    });
+    function launchConfetti() {
+      const colors = ["#29c6a5", "#56a4ee", "#ffc857", "#ef6c89", "#8d7af5"];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement("i");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = Math.random() * .8 + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.append(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    function openCabinet() {
+      const user = currentUser();
+      if (!user) { openAuth(); return; }
+      document.getElementById("patientCard").innerHTML = `<div class="id-card"><div class="id-card-top"><strong>✚ DOCTOR FINDER</strong><span>BEMOR ID KARTASI</span></div><h3>${escapeHTML(user.name)}</h3><p>Ro‘yxatdan o‘tgan bemor</p><div class="id-number">ID: ${escapeHTML(user.id)} &nbsp; · &nbsp; +998 ${escapeHTML(user.phone)}</div></div>`;
+      const appointments = getAppointments().filter(item => item.userPhone === user.phone).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const list = document.getElementById("appointmentList");
+      list.innerHTML = appointments.length ? appointments.map(item => {
+        const date = new Date(item.date + "T12:00:00").toLocaleDateString("uz-UZ", { weekday: "short", day: "numeric", month: "long" });
+        return `<div class="appointment-item"><div><h4>${escapeHTML(item.doctorName)} · ${escapeHTML(item.specialty)}</h4><p>📅 ${date}, ${escapeHTML(item.time)} · ${money(item.price)}<br>🏥 ${escapeHTML(item.clinic)}</p><span class="status">${item.status === "cancelled" ? "Bekor qilingan" : "Tasdiqlangan"}</span></div>${item.status !== "cancelled" ? `<button class="cancel-btn" data-cancel="${escapeHTML(item.id)}">Bekor qilish</button>` : ""}</div>`;
+      }).join("") : '<p style="color:var(--muted);font-size:13px">Hozircha qabullar yo‘q. Katalogdan shifokor tanlang.</p>';
+      list.querySelectorAll("[data-cancel]").forEach(button => button.addEventListener("click", () => cancelAppointment(button.dataset.cancel)));
+      openModal("cabinetModal");
+    }
+    function cancelAppointment(id) {
+      const appointments = getAppointments();
+      const appointment = appointments.find(item => item.id === id);
+      if (!appointment) return;
+      const updated = appointments.map(item => item.id === id ? { ...item, status: "cancelled" } : item);
+      if (writeStorage(STORAGE.appointments, updated)) { openCabinet(); showToast("Qabul bekor qilindi"); }
+    }
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE.current);
+        closeModal(document.getElementById("cabinetModal"));
+        refreshAccountButton();
+        showToast("Hisobdan chiqdingiz");
+      } catch (error) {
+        console.error("Hisobdan chiqib bo‘lmadi:", error);
+        showToast("Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.");
+      }
+    });
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "☀" : "☾";
+      try { localStorage.setItem(STORAGE.theme, theme); }
+      catch (error) { console.error("Rang rejimini saqlab bo‘lmadi:", error); }
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("navLinks").classList.toggle("open"));
+    document.querySelectorAll("#navLinks a").forEach(link => link.addEventListener("click", () => document.getElementById("navLinks").classList.remove("open")));
+
+    function initializeAnimations() {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }), { threshold: .12 });
+      document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+      const countObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const node = entry.target;
+        const target = Number(node.dataset.count);
+        const suffix = node.dataset.suffix || "";
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / 1100, 1);
+          node.textContent = Math.floor(target * (1 - Math.pow(1 - progress, 3))) + suffix;
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        countObserver.unobserve(node);
+      }), { threshold: .5 });
+      document.querySelectorAll("[data-count]").forEach(element => countObserver.observe(element));
+    }
+    function initialize() {
+      let theme = "light";
+      try { theme = localStorage.getItem(STORAGE.theme) || "light"; }
+      catch (error) { console.error("Rang rejimini o‘qib bo‘lmadi:", error); }
+      setTheme(theme === "dark" ? "dark" : "light");
+      renderDistricts();
+      renderSpecialties();
+      renderDoctors();
+      refreshAccountButton();
+      initializeAnimations();
+    }
+    initialize();
+  </script>
+</body>
+</html>
